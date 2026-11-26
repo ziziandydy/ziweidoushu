@@ -38,6 +38,12 @@ Schedule Trigger（週一、週四 09:00，Asia/Taipei）
 - 十四主星詳解已全部發布，`LESSONS` 不再列主星。入門文的切角改成「先提出一個生活裡的具體問題，再用該概念回答」，不寫成名詞解釋。
 - 標籤：每篇只有 1 個系列標籤加最多 2 個主題標籤。主題標籤只能出自發布節點裡的固定清單（十二宮、十四主星、四化、大限、流年），模型給的其他字串會被丟掉；入門文另帶該講的專屬標籤。不再附加「紫微斗數」「AI紫微斗數」。英文版的系列標籤由中文對應（Solar Terms、Monthly Reading、Annual Reading、Life Topics、Zi Wei Basics）。
 
+**2026-11-25 關鍵字佈局**
+- 每篇在排程決策先定一個主關鍵字（`plan.keyword`，中英各一）：入門文用 `LESSONS[].kw`、節氣／流月／年度用公式、人生議題從 `LIFE_KEYWORDS` 輪流（以 `LIFE_BASE` 為起點，已寫過的宮位題目不再放）。人生議題的選題提示會要求主題是該搜尋問題的具體化。
+- 寫作提示加一條：標題自然包含主關鍵字、第一段前 100 字出現一次、至少一個小標含它、全文 3 到 5 次，句子通順優先。英文版同理用英文關鍵字。
+- 入門講次新增第一講〈紫微斗數命盤怎麼排〉（標籤 `排盤原理`），對應 Search Console 英文查詢 how to calculate ziwei doushu chart step by step（約 25 次曝光、排名低）。
+- 關鍵字來源與搜尋量尚未用工具驗證，清單與回測方式在 `docs/seo/keyword-plan.md`。
+
 - 曆法表（節氣、農曆月首）寫在排程決策節點內，涵蓋到 2027-12；剩 60 天時 Telegram 通知會附警告，需用 `lunar-javascript` 重產並補上。流月月干依五虎遁由年干推得（紫微流月用農曆月，不用節氣月）。
 - 四化採中州派（王亭之）：戊右弼科、庚太陰科、壬左輔科。排盤引擎 `src/model/starDerivative.ts` 與編譯檔 `build/model/starDerivative.js` 已於 2026-10-29 對齊此表（`tsconfig` 為 noEmit，`npm run build:ts` 不會輸出，改引擎後要手動同步 `build/`），測試在 `test/starDerivative.test.ts`。
 - **標題、小標題與虛構示範人物的守門（2026-10-30 起）**：四個品質閘門（中文與英文各兩個，含重寫後）與資料庫入口 `api/blog/[id].js`（`lib/titleCheck.js`）共用同一組規則，讓問題在重寫階段就被抓到，不會拖到發布才失敗。
