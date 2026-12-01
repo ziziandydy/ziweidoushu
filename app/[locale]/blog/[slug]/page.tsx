@@ -4,6 +4,14 @@ import BlogPost from '../../../components/blog/BlogPost';
 import { notFound } from 'next/navigation';
 import { orgId, breadcrumbNode } from '../../../lib/schema';
 
+// 文章頁整頁快取一小時，爬蟲重複抓取不再查資料庫
+export const revalidate = 3600;
+
+// 建置時不預先產生任何文章（建置不該依賴資料庫），第一次被請求時產生並快取，讓 revalidate 生效
+export function generateStaticParams() {
+    return [];
+}
+
 export async function generateMetadata(props: { params: Promise<{ locale: string, slug: string }> }) {
     const params = await props.params;
     const post = await getBlogPost(decodeURIComponent(params.slug), params.locale);

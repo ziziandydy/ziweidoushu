@@ -6,24 +6,45 @@ Allow: /
 # AI Crawlers - explicitly allowed
 User-agent: GPTBot
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 
 User-agent: GoogleOther
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 
 User-agent: *
 Allow: /
+Disallow: /*?tag=
+Disallow: /*&tag=
+Disallow: /*_rsc=
 Disallow: /api/
 
 # Sitemap

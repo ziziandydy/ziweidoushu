@@ -23,7 +23,7 @@ async function loadFont(text: string): Promise<ArrayBuffer | null> {
 
 export default async function Image(props: { params: Promise<{ locale: string; slug: string }> }) {
     const params = await props.params;
-    const post = await getBlogPost(decodeURIComponent(params.slug), params.locale);
+    const post = await getBlogPost(decodeURIComponent(params.slug), params.locale).catch(() => null);
     if (!post) return Response.redirect(OG_IMAGE_URL, 302);
 
     const title = String(post.title);

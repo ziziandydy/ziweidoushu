@@ -1,5 +1,7 @@
 import { sql } from '@vercel/postgres';
 import { notFound } from 'next/navigation';
+import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
 
 export type BlogPost = {
     id: string;
@@ -31,7 +33,7 @@ export type PaginationResult = {
     totalPosts: number;
 };
 
-export async function getBlogPosts({ page = 1, tag, limit = 9, locale = 'zh-TW' }: PaginationParams): Promise<PaginationResult> {
+async function fetchBlogPosts({ page = 1, tag, limit = 9, locale = 'zh-TW' }: PaginationParams): Promise<PaginationResult> {
     const offset = (page - 1) * limit;
     const language = locale === 'en' ? 'en' : 'zh-TW';
 
@@ -98,19 +100,20 @@ export async function getBlogPosts({ page = 1, tag, limit = 9, locale = 'zh-TW' 
     }
 }
 
-export async function getBlogPost(slug: string, locale: string = 'zh-TW'): Promise<BlogPost | null> {
+// 列表資料快取一小時：列表頁因讀 searchParams 是動態頁，沒有這層快取時每個請求（含爬蟲抓的 ?tag=）
+// 都會查資料庫、喚醒休眠中的運算。查詢失敗會丟錯，不會被快取。
+export const getBlogPosts = unstable_cache(fetchBlogPosts, ['blog-posts'], { revalidate: 3600 });
+
+// 查詢失敗要丟錯，不能回傳 null：頁面設了 revalidate，null 會被當成 404 快取一小時。
+// cache() 讓 generateMetadata 和頁面本體在同一次請求只查一次。
+export const getBlogPost = cache(async (slug: string, locale: string = 'zh-TW'): Promise<BlogPost | null> => {
     const language = locale === 'en' ? 'en' : 'zh-TW';
-    try {
-        const result = await sql`
+    const result = await sql`
       SELECT *, LEFT(content, 200) as excerpt FROM blog_posts
       WHERE slug = ${slug} AND language = ${language} AND status = 'published' AND (published_at IS NULL OR published_at <= NOW())
     `;
-        return (result.rows[0] as BlogPost) || null;
-    } catch (error) {
-        console.error('Failed to fetch blog post:', error);
-        return null;
-    }
-}
+    return (result.rows[0] as BlogPost) || null;
+});
 
 // 找出同一篇文章的另一語言版本 slug，供 hreflang alternate 標籤使用
 export async function getAlternateLanguageSlug(post: BlogPost): Promise<{ locale: string; slug: string } | null> {
@@ -132,7 +135,7 @@ export async function getAlternateLanguageSlug(post: BlogPost): Promise<{ locale
         return null;
     } catch (error) {
         console.error('Failed to fetch alternate language slug:', error);
-        return null;
+        throw error; // 文章頁有 revalidate，吞掉錯誤會把缺 hreflang 的頁面快取一小時
     }
 }
 
@@ -196,6 +199,6 @@ export async function getPostNeighbours(post: BlogPost, limit = 4): Promise<{ re
         };
     } catch (error) {
         console.error('Failed to fetch post neighbours:', error);
-        return { related: [], newer: null, older: null };
+        throw error; // 同上：不要把缺少延伸閱讀的頁面快取起來
     }
 }

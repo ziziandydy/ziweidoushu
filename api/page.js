@@ -92,24 +92,17 @@ ${blogPosts.map(post => `    <url>
 </urlset>`;
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+    // CDN 快取一天、過期後先給舊的再背景更新，爬蟲重複讀取不再每次查資料庫
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
     return res.status(200).send(sitemap);
 
   } catch (error) {
     console.error('生成 Sitemap 失敗:', error);
 
-    // 錯誤時返回基本 sitemap
-    const basicSitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-        <loc>https://aiziwei.online</loc>
-        <changefreq>weekly</changefreq>
-        <priority>1.0</priority>
-    </url>
-</urlset>`;
-
-    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    return res.status(200).send(basicSitemap);
+    // 資料庫失敗時回 503，不要回只有首頁的 200：Google 會把它當成真正的 sitemap 而丟掉其他網址
+    res.setHeader('Retry-After', '3600');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(503).send('Sitemap temporarily unavailable');
   }
 }
 
