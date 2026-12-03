@@ -44,6 +44,10 @@ Schedule Trigger（週一、週四 09:00，Asia/Taipei）
 - 入門講次新增第一講〈紫微斗數命盤怎麼排〉（標籤 `排盤原理`），對應 Search Console 英文查詢 how to calculate ziwei doushu chart step by step（約 25 次曝光、排名低）。
 - 關鍵字來源與搜尋量尚未用工具驗證，清單與回測方式在 `docs/seo/keyword-plan.md`。
 
+**2026-12-03 入門講次與寫作素材**
+- `LESSONS` 第一講（`排盤原理`）英文主關鍵字改為 `how to calculate a Zi Wei Dou Shu chart step by step`，並加 `note`：只講排盤順序與邏輯，不給算式、口訣、五行局表（知識庫沒有這些資料，模型會寫錯）。`note` 會以 `寫作限制` 放進本篇事實資料。新增第二講 `讀盤順序`（主關鍵字 `how to read a Zi Wei Dou Shu chart`）。
+- 「寫作素材」送給中文寫手的事實資料會濾掉 `_en` 結尾的鍵（`date_en`、`start_en`）。之前這些英文日期被寫進中文正文，〈霜降〉〈立冬〉〈小雪〉三篇都有「英文日期是 …」。英文素材仍拿到完整資料。這三篇文章本身尚未修。
+
 - 曆法表（節氣、農曆月首）寫在排程決策節點內，涵蓋到 2027-12；剩 60 天時 Telegram 通知會附警告，需用 `lunar-javascript` 重產並補上。流月月干依五虎遁由年干推得（紫微流月用農曆月，不用節氣月）。
 - 四化採中州派（王亭之）：戊右弼科、庚太陰科、壬左輔科。排盤引擎 `src/model/starDerivative.ts` 與編譯檔 `build/model/starDerivative.js` 已於 2026-10-29 對齊此表（`tsconfig` 為 noEmit，`npm run build:ts` 不會輸出，改引擎後要手動同步 `build/`），測試在 `test/starDerivative.test.ts`。
 - **標題、小標題與虛構示範人物的守門（2026-10-30 起）**：四個品質閘門（中文與英文各兩個，含重寫後）與資料庫入口 `api/blog/[id].js`（`lib/titleCheck.js`）共用同一組規則，讓問題在重寫階段就被抓到，不會拖到發布才失敗。

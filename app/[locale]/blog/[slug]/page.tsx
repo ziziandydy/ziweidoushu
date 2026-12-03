@@ -3,6 +3,7 @@ import { getBlogPost, getAlternateLanguageSlug, getPostNeighbours } from '../../
 import BlogPost from '../../../components/blog/BlogPost';
 import { notFound } from 'next/navigation';
 import { orgId, breadcrumbNode } from '../../../lib/schema';
+import { makeDescription } from '../../../lib/description';
 
 // 文章頁整頁快取一小時，爬蟲重複抓取不再查資料庫
 export const revalidate = 3600;
@@ -31,7 +32,7 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 
     return {
         title: `${post.title} | ${isEn ? 'AI Zi Wei Dou Shu Blog' : '紫微斗數 AI 部落格'}`,
-        description: post.excerpt,
+        description: makeDescription(post.content, params.locale),
         alternates: {
             canonical: `https://aiziwei.online/${params.locale}/blog/${post.slug}`,
             languages,
@@ -62,7 +63,7 @@ export default async function LocalizedBlogPostPage(props: { params: Promise<{ l
     const blogPosting = {
         '@type': 'BlogPosting',
         headline: post.title,
-        description: post.excerpt,
+        description: makeDescription(post.content, params.locale),
         datePublished: new Date(post.published_at).toISOString(),
         dateModified: new Date(post.updated_at || post.published_at).toISOString(),
         url: `https://aiziwei.online/${params.locale}/blog/${post.slug}`,

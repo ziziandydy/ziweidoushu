@@ -20,12 +20,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const isEn = locale === 'en';
     return {
+        // 標題與描述對準 Search Console 的實際查詢（ai 紫微斗數、紫微命盤免費解析 ai、紫微斗數排盤）；
+        // 「免費」指排盤免費，與分析頁一致。保留「僅供娛樂」聲明，不寫「精準」這類無法佐證的說法。
         title: isEn
-            ? 'AI Zi Wei Dou Shu - Modern Chinese Astrology System'
-            : 'AI 紫微斗數 - 現代化的命理分析系統',
+            ? 'AI Zi Wei Dou Shu | Free Online Chart and AI Reading'
+            : 'AI 紫微斗數｜免費線上排盤與 AI 命盤解析',
         description: isEn
-            ? 'Combining traditional Zhongzhou school theory with modern AI technology for accurate destiny analysis.'
-            : '結合傳統中州派理論與現代 AI 技術，提供精準的命理分析。支援農曆西曆轉換，自動計算命盤，並提供 AI 深度解析。',
+            ? 'Get a free Zi Wei Dou Shu (Purple Star Astrology) chart from your birth date and time, placed by Zhongzhou school rules, with an AI-assisted reading.'
+            : '輸入出生年月日時，免費排出紫微斗數命盤，依中州派規則定位十二宮與十四主星，再由 AI 輔助解讀。內容僅供娛樂與文化學習參考。',
         openGraph: {
             type: 'website',
             url: isEn ? 'https://aiziwei.online/en' : 'https://aiziwei.online/',
